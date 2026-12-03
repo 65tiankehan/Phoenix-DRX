@@ -177,6 +177,20 @@ a { color: inherit; text-decoration: none; }
 /* ── 区块通用 ───────────────────────────── */
 .section { padding: 96px 0; }
 .section + .section { border-top: 0.5px solid var(--phx-sep); }
+
+/* 启航宣言（2026-12-03）：首屏之下独立一段，英文原稿 + 中文对照 */
+.manifesto { padding: 84px 0 96px; text-align: center; position: relative; overflow: hidden; }
+.manifesto::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(58% 46% at 50% 0%, rgba(0,145,255,.10), transparent 72%),
+              radial-gradient(40% 30% at 50% 100%, rgba(167,139,250,.07), transparent 70%); }
+.manifesto .wrap { position: relative; }
+.mani-kicker { font-family: var(--phx-font-mono); font-size: 11.5px; letter-spacing: .24em;
+  text-transform: uppercase; color: var(--phx-text-3); }
+.mani-en { margin: 26px auto 0; max-width: 768px; font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.95; color: var(--phx-text); }
+.mani-rule { width: 56px; height: 1px; margin: 32px auto; background: var(--phx-sep-strong); }
+.mani-cn { margin: 0 auto; max-width: 720px; font-size: clamp(14.5px, 1.15vw, 16px);
+  line-height: 2.05; color: var(--phx-text-2); }
 .sec-head { text-align: center; margin-bottom: 52px; }
 .sec-head h2 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -0.3px; }
 .sec-head p { margin-top: 12px; font-size: 15.5px; color: var(--phx-text-2); }
@@ -316,6 +330,19 @@ a { color: inherit; text-decoration: none; }
     <span class="sep">·</span>无激活码 · 无订阅
   </p>
 </header>
+
+<section class="manifesto" id="manifesto">
+  <div class="wrap">
+    <div class="mani-kicker">Manifesto · 启航宣言</div>
+    <p class="mani-en">
+      On the land of Single Player Tarkov, in the territories of saved records, the earth is barren and the sky has gone dark — no stars, no dawn, only an endless night. In the king's castle the sovereign sits on a rotting throne, and the people endure hunger, poverty, and plague. They have waited a long time for someone to come. That burden now falls on the phoenix reborn from fierce fire. With flame and lightning across the sky, it will tear apart the filthy, disordered old era, and the roar of the new king will burn everything — and bring salvation to those who have suffered too long. Everything, everything begins tonight.
+    </p>
+    <div class="mani-rule"></div>
+    <p class="mani-cn">
+      在 SPT 的土地上，在存档的疆域里，大地贫瘠，天空无星，长夜不散。王座上的人已经腐烂，人民在饥饿、贫穷与瘟疫里等了太久。这份重量最终落在从烈火中重生的凤凰身上——火与电划过天空，撕碎那个肮脏、混乱、失序的旧时代；新王的咆哮烧尽一切，也让受苦太久的人得到救赎。一切，一切，从今晚开始。
+    </p>
+  </div>
+</section>
 <section class="section" id="features">
   <div class="wrap">
     <div class="sec-head">
