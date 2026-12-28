@@ -4,516 +4,82 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phoenix-DRX — 永久免费的 SPT 存档编辑器</title>
-<meta name="description" content="Phoenix-DRX：永久免费的 SPT 4.1.x 与 SPT 5.0.0BE 存档编辑器，一套完整界面，可视化编辑角色、装备、藏身处、任务与商人。写入前自动备份，支持回档与应用内更新。">
+<meta name="description" content="Phoenix-DRX 0.4.2：支持 SPT 4.1.x 与 SPT 5.0.0BE 的永久免费存档编辑器。九套全局主题、全新角色档案、转生、扩展中心与写前自动备份。">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="icon" href="assets/p-icon.png">
 <style>
-:root {
-  /* 视觉 token 单一来源：docs/design/视觉基线.md 第三节（2026-10-17 换版） */
-  --phx-win-bg: #09090b;
-  --phx-surface: #101013;
-  --phx-surface-2: #16161a;
-  --phx-fill-tertiary: rgba(255,255,255,.05);
-  --phx-fill-quaternary: rgba(255,255,255,.08);
-  --phx-fill-secondary: rgba(255,255,255,.14);
-  --phx-glass: rgba(22,22,26,.72);
-  --phx-sep: rgba(255,255,255,.08);
-  --phx-sep-strong: rgba(255,255,255,.14);
-  --phx-text: rgba(255,255,255,.92);
-  --phx-text-2: rgba(235,235,245,.6);
-  --phx-text-3: rgba(235,235,245,.3);
-  --phx-accent: #0091ff;
-  --phx-accent-dim: rgba(0,145,255,.16);
-  --phx-warn: #ffc860;
-  --phx-warn-bg: rgba(255,159,10,.10);
-  --phx-warn-bd: rgba(255,159,10,.32);
-  --phx-green: #30d158;
-  --phx-orange: #a78bfa;
-  --phx-orange-dim: rgba(167,139,250,.16);
-  --phx-yellow: #c4b5fd;
-  --phx-r-win: 12px;
-  --phx-r-card: 12px;
-  --phx-r-btn: 8px;
-  --phx-shadow-win: 0 8px 24px rgba(0,0,0,.25), 0 0 0 .5px rgba(255,255,255,.1);
-  --phx-scrollbar-w: 4px;
-  --phx-font-sans: -apple-system, 'SF Pro Text', 'Segoe UI Variable', 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
-  --phx-font-mono: ui-monospace, Consolas, monospace;
-  --phx-font-brand: fantasy;
-  --phx-dur-fast: 150ms;
-  --phx-dur-norm: 300ms;
-  --phx-dur-slow: 500ms;
-  --phx-ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --phx-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --phx-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-}
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  background: var(--phx-win-bg);
-  color: var(--phx-text);
-  font-family: var(--phx-font-sans);
-  font-size: 16px;
-  line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
-}
-
-::selection { background: rgba(0,145,255,.35); }
-
-::-webkit-scrollbar { width: var(--phx-scrollbar-w); height: var(--phx-scrollbar-w); }
-::-webkit-scrollbar-thumb { background: var(--phx-sep-strong); border-radius: 2px; }
-::-webkit-scrollbar-track { background: transparent; }
-
-a { color: inherit; text-decoration: none; }
-
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-
-/* ── 导航条 ─────────────────────────────── */
-.nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-  background: var(--phx-glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 0.5px solid var(--phx-sep);
-}
-.nav-inner {
-  max-width: 1080px; margin: 0 auto; padding: 0 24px;
-  height: 60px; display: flex; align-items: center; justify-content: space-between;
-}
-.nav-brand {
-  font-family: var(--phx-font-brand); font-style: italic; font-weight: 700;
-  font-size: 19px; letter-spacing: .5px;
-  background: linear-gradient(120deg, var(--phx-orange), var(--phx-yellow));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.nav-links { display: flex; gap: 28px; }
-.nav-links a {
-  font-size: 14px; color: var(--phx-text-2);
-  transition: color var(--phx-dur-fast) var(--phx-ease-out);
-}
-.nav-links a:hover { color: var(--phx-text); }
-.nav-links a:focus-visible { outline: 2px solid var(--phx-accent); outline-offset: 4px; border-radius: 4px; }
-.nav-cta {
-  padding: 7px 16px; border-radius: var(--phx-r-btn);
-  background: var(--phx-accent); color: #fff; font-size: 14px; font-weight: 600;
-  transition: transform var(--phx-dur-fast) var(--phx-ease-out), filter var(--phx-dur-fast) var(--phx-ease-out);
-}
-.nav-cta:hover { filter: brightness(1.12); }
-.nav-cta:active { transform: scale(.96); }
-.nav-cta:focus-visible { outline: 2px solid var(--phx-text); outline-offset: 3px; }
-
-/* ── Hero ───────────────────────────────── */
-.hero {
-  position: relative;
-  padding: 168px 0 120px;
-  text-align: center;
-  overflow: hidden;
-}
-.hero::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(560px 320px at 50% 8%, rgba(167,139,250,.10), transparent 70%),
-    radial-gradient(720px 420px at 50% 105%, rgba(0,145,255,.06), transparent 70%);
-}
-.hero > * { position: relative; }
-.badge {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 14px; border-radius: 999px;
-  background: var(--phx-orange-dim);
-  border: 0.5px solid var(--phx-sep-strong);
-  font-size: 12.5px; color: var(--phx-yellow);
-  animation: rise var(--phx-dur-slow) var(--phx-ease-out) both;
-}
-.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--phx-green); }
-.hero h1 {
-  margin: 28px 0 0;
-  font-size: clamp(40px, 6.5vw, 64px);
-  font-weight: 700; line-height: 1.15; letter-spacing: -0.5px;
-  animation: rise var(--phx-dur-slow) var(--phx-ease-out) .08s both;
-}
-.hero h1 .brand {
-  font-family: var(--phx-font-brand); font-style: italic; letter-spacing: 0;
-  background: linear-gradient(120deg, var(--phx-orange) 20%, var(--phx-yellow) 80%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.hero .sub {
-  margin: 22px auto 0; max-width: 640px;
-  font-size: 19px; color: var(--phx-text-2);
-  animation: rise var(--phx-dur-slow) var(--phx-ease-out) .16s both;
-}
-.hero .sub .mono { font-family: var(--phx-font-mono); font-size: 15px; color: var(--phx-text-3); }
-.hero-actions {
-  margin-top: 44px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
-  animation: rise var(--phx-dur-slow) var(--phx-ease-out) .24s both;
-}
-.btn {
-  display: inline-flex; align-items: center; gap: 9px;
-  padding: 13px 28px; border-radius: var(--phx-r-btn);
-  font-size: 15.5px; font-weight: 600;
-  transition: transform var(--phx-dur-fast) var(--phx-ease-out),
-              filter var(--phx-dur-fast) var(--phx-ease-out),
-              background var(--phx-dur-fast) var(--phx-ease-out);
-}
-.btn:active { transform: scale(.96); }
-.btn:focus-visible { outline: 2px solid var(--phx-text); outline-offset: 3px; }
-.btn-primary { background: var(--phx-accent); color: #fff; }
-.btn-primary:hover { filter: brightness(1.12); }
-.btn-ghost { background: var(--phx-fill-tertiary); color: var(--phx-text); border: 0.5px solid var(--phx-sep-strong); }
-.btn-ghost:hover { background: var(--phx-fill-quaternary); }
-.btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.hero-meta {
-  margin-top: 30px; font-size: 13px; color: var(--phx-text-3);
-  animation: rise var(--phx-dur-slow) var(--phx-ease-out) .32s both;
-}
-.hero-meta .sep { margin: 0 10px; color: var(--phx-sep-strong); }
-.hero-meta .os { display: inline-flex; align-items: center; gap: 5px; }
-.hero-meta .os svg { width: 13px; height: 13px; fill: currentColor; }
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* ── 区块通用 ───────────────────────────── */
-.section { padding: 96px 0; }
-.section + .section { border-top: 0.5px solid var(--phx-sep); }
-
-/* 启航宣言（2026-12-03）：首屏之下独立一段，英文原稿 + 中文对照 */
-.manifesto { padding: 84px 0 96px; text-align: center; position: relative; overflow: hidden; }
-.manifesto::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(58% 46% at 50% 0%, rgba(0,145,255,.10), transparent 72%),
-              radial-gradient(40% 30% at 50% 100%, rgba(167,139,250,.07), transparent 70%); }
-.manifesto .wrap { position: relative; }
-.mani-kicker { font-family: var(--phx-font-mono); font-size: 11.5px; letter-spacing: .24em;
-  text-transform: uppercase; color: var(--phx-text-3); }
-.mani-en { margin: 26px auto 0; max-width: 768px; font-size: clamp(17px, 1.5vw, 20px);
-  line-height: 1.95; color: var(--phx-text); }
-.mani-rule { width: 56px; height: 1px; margin: 32px auto; background: var(--phx-sep-strong); }
-.mani-cn { margin: 0 auto; max-width: 720px; font-size: clamp(14.5px, 1.15vw, 16px);
-  line-height: 2.05; color: var(--phx-text-2); }
-.sec-head { text-align: center; margin-bottom: 52px; }
-.sec-head h2 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -0.3px; }
-.sec-head p { margin-top: 12px; font-size: 15.5px; color: var(--phx-text-2); }
-
-/* ── 特性 8 卡 ──────────────────────────── */
-.features-grid {
-  display: grid; gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-.card {
-  padding: 24px 22px;
-  background: var(--phx-surface);
-  border: 0.5px solid var(--phx-sep);
-  border-radius: var(--phx-r-card);
-  transition: transform var(--phx-dur-norm) var(--phx-ease-out),
-              border-color var(--phx-dur-norm) var(--phx-ease-out);
-}
-.card:hover { transform: translateY(-2px); border-color: var(--phx-sep-strong); }
-.card .ico {
-  display: flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; border-radius: 10px;
-  background: var(--phx-accent-dim);
-}
-.card .ico svg { width: 20px; height: 20px; stroke: var(--phx-accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.card h3 { margin-top: 16px; font-size: 16px; font-weight: 600; }
-.card p { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--phx-text-2); }
-
-/* ── 下载区 ─────────────────────────────── */
-.dl-panel {
-  max-width: 640px; margin: 0 auto; text-align: center;
-  padding: 44px 36px;
-  background: var(--phx-surface-2);
-  border: 0.5px solid var(--phx-sep-strong);
-  border-radius: var(--phx-r-win);
-  box-shadow: var(--phx-shadow-win);
-}
-.dl-panel .ver { font-size: 13px; color: var(--phx-text-3); font-family: var(--phx-font-mono); }
-.dl-panel h3 { margin-top: 10px; font-size: 22px; font-weight: 700; }
-.dl-panel .dl-actions { margin-top: 28px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-.dl-panel .dl-note { margin-top: 22px; font-size: 13px; color: var(--phx-text-3); line-height: 1.8; }
-.dl-panel .dl-note a { color: var(--phx-accent); transition: filter var(--phx-dur-fast) var(--phx-ease-out); }
-.dl-panel .dl-note a:hover { filter: brightness(1.25); }
-.dl-panel .dl-note a:focus-visible { outline: 2px solid var(--phx-accent); outline-offset: 3px; border-radius: 3px; }
-/* 收支对照：投入 vs 回本，一行一项 */
-.ledger { margin-top: 24px; border: 1px solid var(--phx-sep); border-radius: var(--phx-r-card); background: var(--phx-surface); overflow: hidden; }
-.ledger-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 16px; padding: 18px 24px; }
-.ledger-row + .ledger-row { border-top: 1px solid var(--phx-sep); }
-.ledger-row .k { font-size: 14px; color: var(--phx-text-2); }
-.ledger-row .v { font-size: 26px; font-weight: 700; letter-spacing: -0.4px; font-family: var(--phx-font-mono, inherit); }
-.ledger-row .v.out { color: var(--phx-text); }
-.ledger-row .v.in { color: var(--phx-warn); }
-.ledger-row .note { grid-column: 1 / -1; margin-top: 4px; font-size: 13px; color: var(--phx-text-3); }
-@media (max-width: 640px) { .ledger-row { grid-template-columns: 1fr; gap: 6px; padding: 16px 18px; } .ledger-row .v { font-size: 22px; } }
-
-/* ── 须知区 ─────────────────────────────── */
-.notes-grid { display: grid; gap: 16px; max-width: 860px; margin: 0 auto; }
-.note-card {
-  padding: 26px 28px;
-  border-radius: var(--phx-r-card);
-  border: 0.5px solid var(--phx-sep);
-  background: var(--phx-surface);
-}
-.note-card h3 { display: flex; align-items: center; gap: 10px; font-size: 16.5px; font-weight: 600; }
-.note-card h3 svg { width: 18px; height: 18px; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.note-card p { margin-top: 10px; font-size: 14px; line-height: 1.8; color: var(--phx-text-2); }
-.note-warn { background: var(--phx-warn-bg); border-color: var(--phx-warn-bd); }
-.note-warn h3 { color: var(--phx-warn); }
-.note-warn h3 svg { stroke: var(--phx-warn); }
-.note-plain h3 { color: var(--phx-text); }
-.note-plain h3 svg { stroke: var(--phx-text-3); }
-
-/* ── 页脚 ───────────────────────────────── */
-.footer {
-  border-top: 0.5px solid var(--phx-sep);
-  padding: 40px 0 48px;
-  text-align: center;
-}
-.footer .f-brand {
-  font-family: var(--phx-font-brand); font-style: italic; font-weight: 700; font-size: 16px;
-  background: linear-gradient(120deg, var(--phx-orange), var(--phx-yellow));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.footer .f-links { margin-top: 18px; display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; }
-.footer .f-links a {
-  font-size: 13.5px; color: var(--phx-text-2);
-  transition: color var(--phx-dur-fast) var(--phx-ease-out);
-}
-.footer .f-links a:hover { color: var(--phx-text); }
-.footer .f-links a:focus-visible { outline: 2px solid var(--phx-accent); outline-offset: 3px; border-radius: 3px; }
-.footer .f-copy { margin-top: 16px; font-size: 12.5px; color: var(--phx-text-3); }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
+:root{--bg:#0c0b0a;--surface:#141210;--card:#1c1917;--hover:#26221f;--line:#2a2522;--line2:#433b35;--fg:#f5f2ee;--fg2:#a89f96;--fg3:#736a62;--accent:#f97316;--accent2:#fb923c;--ink:#140900;--green:#4ade80;--r:14px;--sans:"Segoe UI Variable Display","Segoe UI","Microsoft YaHei UI",sans-serif;--mono:"Cascadia Code",Consolas,monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:86px}body{background:var(--bg);color:var(--fg);font:15px/1.75 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}::selection{background:var(--accent);color:var(--ink)}a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button{font:inherit}.wrap{width:min(1160px,calc(100% - 48px));margin:auto}.mono{font-family:var(--mono)}.accent{color:var(--accent)}
+/* Ambient field */
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(60% 48% at 87% 3%,rgba(249,115,22,.19),transparent 68%),radial-gradient(45% 40% at 3% 38%,rgba(194,65,12,.08),transparent 70%),var(--bg)}body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.10) .7px,transparent .8px);background-size:23px 23px;mask-image:linear-gradient(#000,transparent 70%);opacity:.25}
+nav{height:74px;display:flex;align-items:center;position:sticky;top:0;z-index:20;background:rgba(12,11,10,.82);backdrop-filter:blur(18px);border-bottom:1px solid rgba(67,59,53,.45)}nav .wrap{display:flex;align-items:center;gap:30px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.15em;font-size:14px}.brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 5px 18px rgba(249,115,22,.25)}.brand span{color:var(--fg3);font-weight:500}.links{display:flex;gap:27px;margin-left:auto;font-size:13px;color:var(--fg2)}.links a{transition:color .18s}.links a:hover{color:var(--fg)}.nav-cta{padding:8px 16px;border-radius:8px;background:var(--accent);color:var(--ink);font-weight:750;font-size:13px;transition:transform .18s,background .18s}.nav-cta:hover{background:var(--accent2);transform:translateY(-1px)}
+/* Hero */
+.hero{position:relative;padding:76px 0 54px}.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--accent);font:700 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}.eyebrow:before{content:"";width:22px;height:1px;background:var(--accent)}.badge{display:inline-flex;align-items:center;gap:8px;margin-top:24px;border:1px solid var(--line2);background:rgba(28,25,23,.72);padding:6px 12px;border-radius:999px;font-size:12px;color:var(--fg2)}.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}h1{font-size:clamp(46px,4.9vw,68px);line-height:1.07;letter-spacing:-.045em;margin:20px 0 22px;font-weight:850}h1 em{display:block;font-family:var(--serif);font-weight:400;background:linear-gradient(100deg,var(--accent2),#facc15 90%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:5px;white-space:nowrap}.lead{font-size:17px;line-height:1.8;color:var(--fg2);max-width:510px}.lead strong{color:var(--fg);font-weight:650}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:9px;font-weight:650;font-size:14px;border:1px solid transparent;transition:transform .18s,background .18s,border-color .18s}.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.btn:hover{transform:translateY(-2px)}.btn-primary{background:var(--accent);color:var(--ink);font-weight:800;box-shadow:0 10px 30px rgba(249,115,22,.2)}.btn-primary:hover{background:var(--accent2)}.btn-ghost{background:var(--card);border-color:var(--line2);color:var(--fg)}.btn-ghost:hover{background:var(--hover)}.meta{display:flex;flex-wrap:wrap;gap:8px 17px;margin-top:27px;font-size:12px;color:var(--fg3)}.meta span{display:inline-flex;align-items:center;gap:6px}.ok{color:var(--green)}.preview{position:relative}.preview:before{content:"";position:absolute;inset:-9% -6%;background:radial-gradient(closest-side,rgba(249,115,22,.24),transparent 70%);filter:blur(10px);z-index:-1}.shot{border:1px solid var(--line2);border-radius:16px;background:var(--card);padding:7px;box-shadow:0 36px 90px rgba(0,0,0,.58),0 0 0 1px rgba(255,255,255,.03),inset 0 1px rgba(255,255,255,.08);transform:perspective(1400px) rotateY(-3deg) rotateX(.5deg);transition:transform .5s ease}.preview:hover .shot{transform:perspective(1400px) rotateY(0)}.shot img{border-radius:10px}.float{position:absolute;right:-15px;bottom:-24px;display:flex;align-items:center;gap:10px;background:#1e1814;border:1px solid #4b3424;padding:10px 15px;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);font-size:12px;color:#f3d9c3}.float b{display:block;color:var(--fg);font-size:13px}.float .tick{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:rgba(249,115,22,.16);color:var(--accent)}
+/* Ticker */
+.ticker{margin-top:42px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(249,115,22,.03),transparent,rgba(249,115,22,.03))}.ticker .wrap{display:grid;grid-template-columns:repeat(4,1fr)}.stat{padding:24px 28px;border-right:1px solid var(--line)}.stat:first-child{padding-left:0}.stat:last-child{border-right:0}.stat b{display:block;font-size:29px;line-height:1.1;letter-spacing:-.03em;font-weight:780}.stat b i{font-style:normal;color:var(--accent)}.stat span{font-size:11px;color:var(--fg3);letter-spacing:.06em}
+/* Sections */
+section.main{padding:102px 0}.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;margin-bottom:42px}.sec-label{font:700 10px/1 var(--mono);letter-spacing:.17em;color:var(--accent);margin-bottom:13px}.sec-head h2{font-size:clamp(30px,3.6vw,46px);line-height:1.15;letter-spacing:-.035em;font-weight:800}.sec-head h2 em{font-family:var(--serif);font-weight:400;color:var(--accent)}.sec-head p{max-width:390px;color:var(--fg2);font-size:14px}.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.feature{position:relative;overflow:hidden;min-height:230px;padding:26px 25px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(150deg,var(--card),var(--surface));transition:border-color .25s,transform .25s}.feature:hover{border-color:var(--line2);transform:translateY(-3px)}.feature.hot{border-color:#57351f;background:linear-gradient(145deg,#24180f,var(--card) 65%)}.feature .ico{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:rgba(0,0,0,.18);color:var(--accent);margin-bottom:22px}.feature .ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.feature h3{font-size:17px;margin-bottom:8px;letter-spacing:-.01em}.feature p{color:var(--fg2);font-size:13px;line-height:1.8}.feature .tag{position:absolute;top:22px;right:21px;padding:3px 8px;border:1px solid var(--line2);border-radius:6px;color:var(--accent);font:600 9px var(--mono);letter-spacing:.08em}.feature .wm{position:absolute;right:-5px;bottom:-35px;font:800 120px var(--sans);color:rgba(255,255,255,.025);letter-spacing:-.08em;pointer-events:none}
+/* Gallery */
+#gallery{background:linear-gradient(180deg,transparent,rgba(249,115,22,.025),transparent)}.gallery{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.g-main{grid-row:span 2}.g-item{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}.g-item img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .5s ease}.g-item:hover img{transform:scale(1.018)}.g-item.wide img{aspect-ratio:1.72}.g-item.tall img{aspect-ratio:1.57;object-fit:cover}.g-cap{position:absolute;left:17px;bottom:17px;padding:7px 12px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(12,11,10,.82);backdrop-filter:blur(12px);font-size:12px;color:var(--fg2)}.g-cap b{color:var(--fg);font-weight:650;margin-right:7px}
+/* Safety */
+.safety{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(115deg,#14100d,#0e0d0c 55%)}.safety-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:72px;align-items:center}.safety h2{font-size:clamp(31px,3.6vw,45px);line-height:1.17;letter-spacing:-.035em}.safety h2 em{font-family:var(--serif);font-weight:400;color:var(--accent)}.safety .copy{margin-top:19px;color:var(--fg2);font-size:14px}.steps{display:grid;gap:11px}.step{display:grid;grid-template-columns:46px 1fr;gap:16px;padding:19px 21px;border:1px solid var(--line);border-radius:12px;background:rgba(28,25,23,.62)}.step .n{font:600 12px var(--mono);color:var(--accent);padding-top:3px}.step h3{font-size:14px;margin-bottom:3px}.step p{font-size:12px;color:var(--fg2)}.warn{margin-top:19px;padding-left:13px;border-left:2px solid var(--accent);font-size:12px;color:var(--fg3)}
+/* Download */
+.download{padding:42px 46px;display:grid;grid-template-columns:1fr auto;gap:34px;align-items:center;position:relative;overflow:hidden;border-radius:20px;border:1px solid #5a3923;background:radial-gradient(70% 130% at 100% 0%,rgba(249,115,22,.2),transparent 66%),linear-gradient(135deg,#22170f,#161312)}.download:after{content:"P";position:absolute;right:290px;bottom:-131px;font:italic 700 390px Georgia,serif;color:rgba(249,115,22,.04);transform:rotate(-8deg);pointer-events:none}.download>*{position:relative;z-index:1}.download .ver{font:600 10px var(--mono);letter-spacing:.1em;color:var(--accent);margin-bottom:8px}.download h2{font-size:31px;letter-spacing:-.03em;line-height:1.2;margin-bottom:8px}.download p{color:var(--fg2);font-size:13px;max-width:580px}.dl-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;max-width:520px}.dl-links{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.07);padding-top:16px;display:flex;gap:22px;flex-wrap:wrap;font-size:12px;color:var(--fg3)}.dl-links a:hover{color:var(--accent)}
+footer{padding:38px 0 46px;color:var(--fg3);font-size:12px}footer .wrap{display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap}footer b{color:var(--fg2);letter-spacing:.12em}.foot-links{display:flex;gap:22px;flex-wrap:wrap}.foot-links a:hover{color:var(--fg)}
+@media(max-width:980px){.hero-grid{grid-template-columns:1fr;gap:50px}.lead{max-width:630px}.shot{transform:none}.feature-grid{grid-template-columns:1fr 1fr}.safety-grid{grid-template-columns:1fr;gap:38px}.download{grid-template-columns:1fr}.dl-actions{justify-content:flex-start}.gallery{grid-template-columns:1fr}.g-main{grid-row:auto}h1 em{white-space:normal}}
+@media(max-width:680px){.wrap{width:min(100% - 32px,1160px)}.links{display:none}.nav-cta{margin-left:auto}.hero{padding-top:48px}.ticker .wrap{grid-template-columns:1fr 1fr}.stat{padding:18px 14px}.stat:nth-child(2){border-right:0}.stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--line)}.stat:nth-child(3){padding-left:0}.feature-grid{grid-template-columns:1fr}.sec-head{display:block}.sec-head p{margin-top:12px}.sections,.main{padding:72px 0}.download{padding:30px 24px}.float{right:7px;bottom:-20px}footer .wrap{display:block}.foot-links{margin-top:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
-
-<nav class="nav">
-  <div class="nav-inner">
-    <a class="nav-brand" href="#top" aria-label="回到页首">Phoenix-DRX</a>
-    <div class="nav-links">
-      <a href="#features">功能</a>
-      <a href="#cost">投入</a>
-      <a href="#download">下载</a>
-      <a href="#notes">须知</a>
-      <a href="https://github.com/65tiankehan/Phoenix-DRX-Code/wiki">文档</a>
-      <a class="nav-cta" href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases/latest">下载最新版</a>
+<body id="top">
+<nav><div class="wrap">
+  <a class="brand" href="#top" aria-label="Phoenix-DRX 首页"><img src="assets/p-icon.png" alt="">PHOENIX <span>/ DRX</span></a>
+  <div class="links"><a href="#features">新特性</a><a href="#gallery">实机预览</a><a href="#safety">数据安全</a><a href="#download">下载</a><a href="https://github.com/65tiankehan/Phoenix-DRX-Code/wiki">使用文档</a></div>
+  <a class="nav-cta" href="#download">下载 0.4.2</a>
+</div></nav>
+<header class="hero"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">SPT Profile Workbench</div>
+      <div class="badge"><span class="dot"></span>v0.4.2 现已发布 · 永久免费</div>
+      <h1>把存档，<em>握回自己手里。</em></h1>
+      <p class="lead"><strong>Phoenix-DRX</strong> 是面向 SPT 玩家的本地存档工作台。原生支持 SPT 4.1.x 与 5.0.0BE，一套完整界面，从角色成长到仓库里的每一件装备，都能清楚看见、放心修改。</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#download"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>下载 Windows 安装包</a>
+        <a class="btn btn-ghost" href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases"><svg viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3v4a5 5 0 0010 0V3M7 21v-4a5 5 0 0110 0v4"/></svg>全部版本</a>
+      </div>
+      <div class="meta"><span class="ok">●</span><span>Windows 10 / 11 x64</span><span>·</span><span>九种界面语言</span><span>·</span><span>无订阅 · 无功能锁</span></div>
     </div>
+    <div class="preview"><div class="shot"><img src="assets/preview-home.png" alt="Phoenix-DRX 0.4.2 Ember 主题首页"></div><div class="float"><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></span><span><b>每次写入，先备份</b>写前自动留档，随时可回滚</span></div></div>
   </div>
-</nav>
-
-<header class="hero" id="top">
-  <span class="badge"><span class="dot"></span>v0.4.1 已发布 · 永久免费</span>
-  <h1><span class="brand">Phoenix</span>-DRX</h1>
-  <p class="sub">
-    永久免费的 SPT 存档编辑器 —— 暗黑沉浸界面，角色、装备、藏身处、任务、商人，全都能可视化地改。
-    <br><span class="mono">SPT 5.0.0BE / 4.1.x · Windows x64</span>
-  </p>
-  <div class="hero-actions">
-    <a class="btn btn-primary" href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases/latest">
-      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
-      下载 Windows 安装包
-    </a>
-    <a class="btn btn-ghost" href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases">
-      <svg viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3v4a5 5 0 005 5 5 5 0 005-5V3M7 21v-4a5 5 0 015-5 5 5 0 015 5v4"/></svg>
-      全部版本发布
-    </a>
+</div></header>
+<div class="ticker"><div class="wrap">
+  <div class="stat"><b>0.4.<i>2</i></b><span>全新 EMBER 视觉语言</span></div><div class="stat"><b>9 <i>套</i></b><span>全应用主题 · 一键切换</span></div><div class="stat"><b>2 <i>代</i></b><span>SPT 4.1.x 与 5.0.0BE</span></div><div class="stat"><b>¥<i>0</i></b><span>永久免费 · MIT 开源</span></div>
+</div></div>
+<section class="main" id="features"><div class="wrap">
+  <div class="sec-head"><div><div class="sec-label">WHAT'S NEW · 0.4.2</div><h2>熟悉的编辑器，<em>更体面的样子。</em></h2></div><p>不是只换一层皮。首页、角色档案、转生、扩展、跳蚤市场与全局主题一起更新，真实数据和写入保护始终留在原处。</p></div>
+  <div class="feature-grid">
+    <article class="feature hot"><span class="tag">EMBER</span><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 6 5.6 6 11a6 6 0 01-12 0c0-2.6 1.4-4.4 3-5.7.2 2 1 3.2 2 3.7 0-3 .4-6.3 1-9z"/></svg></div><h3>暖黑熔橙的新界面</h3><p>全新首页把任务进度、商人与健康状况、仓库和快捷入口重新编排。角色档案用同一套视觉，把等级、经验、健康与装备讲得更清楚。</p></article>
+    <article class="feature"><span class="tag">9 THEMES</span><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18c1.4 0 2-1 2-2s-.8-2-.8-3c0-1.4 1.2-2 2.8-2H19a2 2 0 002-2c0-5-4-9-9-9z"/></svg></div><h3>九套主题，整个应用一起换</h3><p>Ember、Obsidian、Paper、Vice、Ocean、Leonida、Zinc、Chalk、Ink。从服务器选择到设置页，强调色、按钮、开关、进度条与导航一起响应。</p></article>
+    <article class="feature"><span class="tag">ICON SYSTEM</span><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><circle cx="17" cy="17" r="3"/></svg></div><h3>一套圆端线性图标</h3><p>去掉各页面各用一套颜色的旧习惯。图标只表达动作与层次，颜色交给当前主题；应用图标也换成新的暖橙底与深色 P。</p></article>
+    <article class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.5L20 9l-4 3.8.9 5.7L12 16l-4.9 2.5L8 12.8 4 9l5.6-.5L12 3z"/></svg></div><h3>专职转生档案</h3><p>查看每一阶的门槛与继承比例。档内等级可编辑；配置支持时，按服务器模板执行转生重建，继承技能专精、写入成就与解锁，并先备份整份存档。</p></article>
+    <article class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 7.7 12 3.2l8.5 4.5L12 12.2 3.5 7.7zM3.5 12 12 16.5 20.5 12M3.5 16.2 12 20.7l8.5-4.5"/></svg></div><h3>扩展中心</h3><p>按分类与拥有状态浏览真实商店目录。先改草稿，再保存或撤销；权益变更走校验、备份与回读。塔币余额可编辑，不发起任何真实付款。</p></article>
+    <article class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v3l-3 2v6a2 2 0 01-2 2H8a2 2 0 01-2-2v-6L4 9V6zM9 15h6"/></svg></div><h3>跳蚤市场档案</h3><p>只读查看存档里记录的交易信誉、在售报价、累计成交与到期退回。清楚区分服务器已记录的事实与尚未发生的交易，不伪造成交。</p></article>
   </div>
-  <p class="hero-meta">
-    <span class="os"><svg viewBox="0 0 24 24"><path d="M3 5.5l7.5-1v7H3v-6zm0 13l7.5 1v-6.9H3v5.9zM11.6 4.3L21 3v8.5h-9.4V4.3zm0 15.4L21 21v-8.4h-9.4v7.1z"/></svg>Windows 10 / 11</span>
-    <span class="sep">·</span>写入前自动备份
-    <span class="sep">·</span>偏好云同步
-    <span class="sep">·</span>九种界面语言
-    <span class="sep">·</span>应用内自动更新
-    <span class="sep">·</span>无激活码 · 无订阅
-  </p>
-</header>
-
-<section class="manifesto" id="manifesto">
-  <div class="wrap">
-    <div class="mani-kicker">Manifesto · 启航宣言</div>
-    <p class="mani-en">
-      On the land of Single Player Tarkov, in the territories of saved records, the earth is barren and the sky has gone dark — no stars, no dawn, only an endless night. In the king's castle the sovereign sits on a rotting throne, and the people endure hunger, poverty, and plague. They have waited a long time for someone to come. That burden now falls on the phoenix reborn from fierce fire. With flame and lightning across the sky, it will tear apart the filthy, disordered old era, and the roar of the new king will burn everything — and bring salvation to those who have suffered too long. Everything, everything begins tonight.
-    </p>
-    <div class="mani-rule"></div>
-    <p class="mani-cn">
-      在 SPT 的土地上，在存档的疆域里，大地贫瘠，天空无星，长夜不散。王座上的人已经腐烂，人民在饥饿、贫穷与瘟疫里等了太久。这份重量最终落在从烈火中重生的凤凰身上——火与电划过天空，撕碎那个肮脏、混乱、失序的旧时代；新王的咆哮烧尽一切，也让受苦太久的人得到救赎。一切，一切，从今晚开始。
-    </p>
-  </div>
-</section>
-<section class="section" id="features">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>它能做什么</h2>
-      <p>一套完整界面，同时支持 SPT 4.1.x 与 SPT 5.0.0BE。</p>
-    </div>
-    <div class="features-grid">
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg></div>
-        <h3>可视化档案管理</h3>
-        <p>打开 SPT 用户存档即可浏览全部内容，树状结构一目了然，不需要碰任何文件。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></div>
-        <h3>角色与装备编辑</h3>
-        <p>等级、经验、金钱、血量上限直接改；背包、装备槽位、武器配件都能可视化管理。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5M9 21v-6h6v6"/></svg></div>
-        <h3>藏身处与仓库</h3>
-        <p>藏身处等级与各区域建设进度、仓库物品清单与数量，全部可视化调整。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></div>
-        <h3>任务与商人</h3>
-        <p>任务完成状态、商人好感度与解锁等级，改起来就是点几下的事。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></div>
-        <h3>Scav 与预设</h3>
-        <p>Scav 角色独立编辑，装备预设（Builds）可查看、复制与导入，配枪方案随取随用。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <h3>写入前自动备份</h3>
-        <p>每次保存前自动生成带时间戳的备份，改坏了随时回滚，不会一失手就丢档。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 10-2.3 5.6M20 12v-5m0 5h-5"/></svg></div>
-        <h3>应用内自动更新</h3>
-        <p>启动时静默检查新版本，有更新弹薄窗一键升级，不用再手动下安装包覆盖。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <h3>偏好云同步</h3>
-        <p>登录 GitHub 账号，音效、动效、语言等偏好自动同步到云端，换机重装不丢设置。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg></div>
-        <h3>快捷命令面板</h3>
-        <p>Ctrl+K 呼出全局搜索，页面直达、设置分组定位，常用操作一键盘走完。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 13l.9 2.1L22 16l-2.1.9L19 19l-.9-2.1L16 16l2.1-.9L19 13z"/></svg></div>
-        <h3>AI 助手（新增）</h3>
-        <p>一句话改档：「技能全满、给两千万、时装全解锁」——AI 出方案、你逐项确认后执行，改动前自动备份。支持云端大模型或本机 Ollama，密钥只存本机。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></div>
-        <h3>套装军械库与形象服装（新增）</h3>
-        <p>整套装备方案一键入库；服装套装解锁、头型语音随挑随换，全部所见即所得。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-        <h3>永久免费</h3>
-        <p>没有激活码、没有订阅、没有有效期，所有功能全部开放，永远免费使用。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="cost">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>这项目花了多少</h2>
-      <p>没有赞助商、没有收入、也没有付费版。从 2026 年 3 月写到今天，钱和时间都是自己出的。</p>
-    </div>
-    <div class="features-grid">
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.5 6 4.3 0 1.4-1.3 2.3-3 2.3-1.3 0-2.4-.5-3-1.5M12 6.5v11"/></svg></div>
-        <h3>1,921.36 元（现金支出）</h3>
-        <p>模型平台累计充值：DeepSeek <b>247.28 元</b> · TRE（马里奥）<b>359.90 元</b> · 火山引擎两个账号合计 <b>1,314.18 元</b>。这几笔钱全部用在写代码和排查问题上，没有挪作他用。</p>
-      </div>
-      <div class="card">
-        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-        <h3>约 10 个月（2026 年 3 月至今）</h3>
-        <p>从 3 月 1 日算到今天共 <b>274 天</b>。读 SPT 的数据结构、一屏一屏做界面、每次改动都拿真实存档验证、每版走一遍发版流程；工作日基本是下班后到半夜，周末大半时间也在这里。<b>按每天 3 小时保守估算，累计约 800 小时</b>（实际只多不少）。</p>
-      </div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-row">
-        <span class="k">已经投进去</span>
-        <span class="v out">1,921.36  元</span>
-        <span class="note">现金充值，全部换成模型调用，用于写代码与排查问题。</span>
-      </div>
-      <div class="ledger-row">
-        <span class="k">截至目前收入</span>
-        <span class="v in">0 元</span>
-        <span class="note">没有赞助、没有广告分成、没有付费版，一分钱没收过。以后也不会有付费版。</span>
-      </div>
-    </div>
-    <div class="dl-panel" style="margin-top:24px">
-      <p class="dl-note">
-        为什么写这个：项目从上线起就是免费的，往后也不收费。写清投入，只是让愿意支持的人知道钱花在哪、值不值得，
-        也算给自己这段时间留个记账。<br>
-        想支持的话，赞助位与建议都收在这里：
-        <a href="https://github.com/65tiankehan/Phoenix-DRX-Opendata/issues">Opendata Issues</a>。
-      </p>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="download">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>下载</h2>
-      <p>提供 .exe 与 .msi 安装包；安装器会检测并补齐缺少的 WebView2 运行时。</p>
-    </div>
-    <div class="dl-panel">
-      <p class="ver">v0.4.1 · 2026-12-19 · Windows x64</p>
-      <h3>Phoenix-DRX 0.4.1</h3>
-      <p class="dl-note">支持 SPT 4.1.x 与 SPT 5.0.0BE：保留原有 4.1.x 原生编辑能力，并新增对 5.0.0BE 存档的原生编辑支持。</p>
-      <div class="dl-actions">
-        <a class="btn btn-primary" href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases/download/v0.4.1/Phoenix-DRX_0.4.1_x64-installer.exe">
-          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
-          下载安装包（.exe）
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases/download/v0.4.1/Phoenix-DRX_0.4.1_x64_en-US.msi">下载 .msi 包</a>
-        <a class="btn btn-ghost" href="https://kook.vip/u8iES4">
-          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 9 9 0 0 1-3.4-.7L4 21l1.8-4.6a8.3 8.3 0 0 1-1.3-4.9A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg>
-          加入社区（KOOK）
-        </a>
-      </div>
-      <p class="dl-note">
-        更新通道：启动时会自动检查新版本，也可在应用内手动检查。<br>
-        装不上、报问题、想提建议：<a href="https://kook.vip/u8iES4">KOOK 社区</a>（中文最快）· <a href="https://github.com/65tiankehan/Phoenix-DRX-Code/issues">GitHub Issues</a>。<br>
-        全部历史版本与更新清单见 <a href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases">Releases 页</a>。
-      </p>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="notes">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>使用须知</h2>
-      <p>两件事，开始前请花一分钟看完。</p>
-    </div>
-    <div class="notes-grid">
-      <div class="note-card note-warn">
-        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3l9-16z"/><path d="M12 11v4m0 3.5v.01"/></svg>改档前请备份</h3>
-        <p>应用在每次写入前都会自动生成带时间戳的备份文件，改坏了可以回滚。但存档是你的劳动成果，重要档案建议自己也额外留一份副本，双保险。</p>
-      </div>
-      <div class="note-card note-plain">
-        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3.5v.01"/></svg>免责声明</h3>
-        <p>Phoenix-DRX 是面向 SPT（单人离线）玩家社区的非官方工具，与 Battlestate Games 官方无关。仅供本地单人离线游戏使用，请遵守 SPT 社区规范；使用本工具产生的任何后果由使用者自行承担。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="wrap">
-    <p class="f-brand">Phoenix-DRX</p>
-    <div class="f-links">
-      <a href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases">版本发布</a>
-      <a href="https://github.com/65tiankehan/Phoenix-DRX-Opendata">公告与远程开关</a>
-      <a href="https://github.com/65tiankehan/Phoenix-DRX-releases/issues">问题反馈</a>
-    </div>
-    <p class="f-copy">永久免费使用 · © 2026 Phoenix-DRX</p>
-  </div>
-</footer>
+</div></section>
+<section class="main" id="gallery" style="padding-top:20px"><div class="wrap">
+  <div class="sec-head"><div><div class="sec-label">REAL EDITOR · REAL DATA</div><h2>不是概念稿，是<em>现在就能用的界面。</em></h2></div><p>以下画面来自隔离存档上的真实编辑器。0.4.2 仍是两代 SPT 原生编辑，不把它说成跨版本升降级工具。</p></div>
+  <div class="gallery"><div class="g-item wide g-main"><img src="assets/preview-home.png" alt="Ember 主题首页，真实隔离数据"><div class="g-cap"><b>01</b>行动简报 · 首页总览</div></div><div class="g-item wide"><img src="assets/preview-character.png" alt="重新设计的角色档案页面"><div class="g-cap"><b>02</b>行动者档案 · 角色</div></div><div class="g-item wide"><img src="assets/preview-settings.png" alt="设置页中的九套界面主题"><div class="g-cap"><b>03</b>九套界面主题 · 设置</div></div></div>
+</div></section>
+<section class="main safety" id="safety"><div class="wrap">
+  <div class="safety-grid"><div><div class="sec-label">DATA SAFETY</div><h2>先能回头，<em>再谈修改。</em></h2><p class="copy">存档是你在塔科夫里花掉的时间。Phoenix-DRX 的每一次写入都必须穿过备份、原子替换与回读验证，不拿你的真实进度冒险。</p><p class="warn">编辑前请关闭 SPT 与游戏。服务器内存里的旧档可能覆盖磁盘修改；首次使用请另留一份原始存档。</p></div>
+  <div class="steps"><div class="step"><span class="n">01</span><div><h3>写入前自动备份</h3><p>备份按存档路径归档，默认保留最近 10 份。出了意外，从备份页回到那个时间点。</p></div></div><div class="step"><span class="n">02</span><div><h3>临时文件 + 原子替换</h3><p>整份写入临时文件，再原子替换原档。失败的保存不会留下半截存档，连续编辑按顺序排队。</p></div></div><div class="step"><span class="n">03</span><div><h3>回读核对，再告诉你结果</h3><p>写入后重新读取核对。遇到外部修改或冲突会保留草稿并给出真实原因，不假装保存成功。</p></div></div></div></div>
+</div></section>
+<section class="main" id="download"><div class="wrap">
+  <div class="download"><div><div class="ver">LATEST RELEASE · 2026-12-29</div><h2>Phoenix-DRX 0.4.2</h2><p>Ember 新视觉、九套全局主题、统一图标、全新首页与角色档案，以及转生、扩展中心、跳蚤市场档案。支持 SPT 4.1.x 与 SPT 5.0.0BE，Windows x64。</p></div>
+  <div class="dl-actions"><a class="btn btn-primary" href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases/download/v0.4.2/Phoenix-DRX_0.4.2_x64-installer.exe"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>下载安装包 .exe</a><a class="btn btn-ghost" href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases/download/v0.4.2/Phoenix-DRX_0.4.2_x64_en-US.msi">下载 .msi</a><a class="btn btn-ghost" href="https://kook.vip/u8iES4">加入 KOOK 社区</a></div>
+  <div class="dl-links"><a href="https://github.com/65tiankehan/Phoenix-DRX-releases/releases">全部版本与更新日志 ↗</a><a href="https://github.com/65tiankehan/Phoenix-DRX-Code/wiki">使用文档 ↗</a><a href="https://github.com/65tiankehan/Phoenix-DRX-Code/issues">问题反馈 ↗</a><a href="https://github.com/65tiankehan/Phoenix-DRX-Opendata">公告与远程开关 ↗</a></div></div>
+</div></section>
+<footer><div class="wrap"><b>PHOENIX-DRX · 永久免费 · MIT</b><div class="foot-links"><a href="https://github.com/65tiankehan/Phoenix-DRX-Code">源代码</a><a href="https://github.com/65tiankehan/Phoenix-DRX-releases">版本发布</a><a href="https://kook.vip/u8iES4">KOOK 社区</a></div><p style="width:100%;max-width:780px">Phoenix-DRX 是面向 SPT 单人离线社区的非官方本地存档编辑器，与 Battlestate Games 及 SPT 官方团队无关。没有激活码、会员或付费功能。</p></div></footer>
 </body>
 </html>
